@@ -5,125 +5,353 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-display: var(--font-display), serif;
+  --font-heading: var(--font-display), serif;
+  --font-sans: var(--font-sans), sans-serif;
+  --font-mono: var(--font-sans), sans-serif;
+
+  --color-pawrange: var(--pawrange);
+  --color-soft-paw: var(--soft-paw);
+  --color-sniff-green: var(--sniff-green);
+  --color-deep-green: var(--deep-green);
+  --color-whiff-mint: var(--whiff-mint);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-fur: var(--fur);
+  --color-fur-minor: var(--fur-minor);
+  --color-paper: var(--paper);
+  --color-light: var(--light);
+  --color-light-minor: var(--light-minor);
+  --color-light-major: var(--light-major);
+  --color-shadow-ink: var(--shadow-ink);
+  --color-muted-slate: var(--muted-slate);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Official Dognosis Brand Tokens (from dognosis.tech) */
+  --pawrange: #ff7b00;
+  --soft-paw: #ffae32;
+  --sniff-green: #0a4e46;
+  --deep-green: #093834;
+  --whiff-mint: #b9e4cf;
+  --sage: #dce9df;
+  --sage-soft: #e4f3ec;
+  --fur: #efe5d2;
+  --fur-minor: #f5f2e9;
+  --paper: #f7f1e3;
+  --light: #f5f7f6;
+  --light-minor: #fbfdfc;
+  --light-major: #ecefed;
+  --shadow-ink: #141716;
+  --muted-slate: #646c68;
+  --ease-dognosis: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  /* Semantic UI Surface Tokens */
+  --background: #f5f7f6;
+  --foreground: #141716;
+  --card: #fbfdfc;
+  --card-foreground: #141716;
+  --popover: #ffffff;
+  --popover-foreground: #141716;
+  --primary: #0a4e46;
+  --primary-foreground: #fbfdfc;
+  --secondary: #f5f2e9;
+  --secondary-foreground: #0a4e46;
+  --muted: #ecefed;
+  --muted-foreground: #5c6560;
+  --accent: #e4f3ec;
+  --accent-foreground: #0a4e46;
+  --destructive: #a16207;
+  --border: rgba(20, 23, 22, 0.1);
+  --input: rgba(10, 78, 70, 0.2);
+  --ring: rgba(185, 228, 207, 0.65);
+
+  --chart-1: #0a4e46;
+  --chart-2: #ff7b00;
+  --chart-3: #b9e4cf;
+  --chart-4: #ffae32;
+  --chart-5: #efe5d2;
+  --radius: 0.75rem;
+
+  --sidebar: #fbfdfc;
+  --sidebar-foreground: #141716;
+  --sidebar-primary: #0a4e46;
+  --sidebar-primary-foreground: #fbfdfc;
+  --sidebar-accent: #e4f3ec;
+  --sidebar-accent-foreground: #0a4e46;
+  --sidebar-border: rgba(10, 78, 70, 0.12);
+  --sidebar-ring: rgba(185, 228, 207, 0.65);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
+    font-feature-settings:
+      "ss01" on,
+      "cv05" on;
+  }
   html {
     @apply font-sans;
-    }
+  }
+}
+
+/* Signature Dognosis focus treatment (from dognosis.tech contact form) */
+.dg-focus-ring:focus-visible {
+  border-color: var(--sniff-green);
+  box-shadow: 0 0 0 4px rgba(185, 228, 207, 0.65);
+  outline: none;
+}
+
+.dg-input:focus {
+  border-color: var(--sniff-green);
+  box-shadow: 0 0 0 4px rgba(185, 228, 207, 0.65);
+  background-color: #ffffff;
+  outline: none;
+}
+
+/* Calm Dognosis entrance & brand motion */
+@keyframes dg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dg-photo-settle {
+  from {
+    opacity: 0.86;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dg-spark-soft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 123, 0, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 123, 0, 0);
+  }
+}
+
+@keyframes dg-breath-halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.045);
+  }
+}
+
+/* Luminous breath drift from breath.dognosis.tech */
+@keyframes dg-breath-drift-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(16px, -12px) scale(1.12);
+  }
+}
+
+@keyframes dg-breath-drift-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-14px, 14px) scale(0.9);
+  }
+}
+
+@keyframes dg-breath-drift-3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12px, 10px) scale(1.15);
+  }
+}
+
+@keyframes dg-word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dg-dog-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.014, 1.018);
+  }
+}
+
+@keyframes dg-sniff-ripple {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+@keyframes dg-sniff-nudge {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-5px) scale(1.022);
+  }
+  65% {
+    transform: translateY(-1px) scale(1.006);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dg-enter {
+  animation: dg-fade-up 380ms var(--ease-dognosis) both;
+}
+
+.dg-delay-1 {
+  animation-delay: 60ms;
+}
+
+.dg-delay-2 {
+  animation-delay: 120ms;
+}
+
+.dg-delay-3 {
+  animation-delay: 180ms;
+}
+
+.dg-photo-reveal {
+  animation: dg-photo-settle 900ms var(--ease-expo) both;
+}
+
+.dg-spark-pulse {
+  animation: dg-spark-soft 3.2s var(--ease-dognosis) infinite;
+}
+
+.dg-breath-ring {
+  animation: dg-breath-halo 4.8s ease-in-out infinite;
+}
+
+.dg-breath-1 {
+  animation: dg-breath-drift-1 7s ease-in-out infinite;
+}
+
+.dg-breath-2 {
+  animation: dg-breath-drift-2 9s ease-in-out infinite;
+}
+
+.dg-breath-3 {
+  animation: dg-breath-drift-3 8s ease-in-out infinite;
+}
+
+.dg-word {
+  display: inline-block;
+  animation: dg-word-rise 520ms var(--ease-dognosis) both;
+}
+
+.dg-dog-breathe {
+  transform-origin: 50% 85%;
+  animation: dg-dog-breathe 4.6s ease-in-out infinite;
+}
+
+.dg-sniff-ripple {
+  animation: dg-sniff-ripple 1100ms var(--ease-expo) forwards;
+}
+
+.dg-sniff-nudge {
+  animation: dg-sniff-nudge 460ms var(--ease-dognosis) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-enter,
+  .dg-photo-reveal,
+  .dg-spark-pulse,
+  .dg-breath-ring,
+  .dg-breath-1,
+  .dg-breath-2,
+  .dg-breath-3,
+  .dg-word,
+  .dg-dog-breathe,
+  .dg-sniff-ripple,
+  .dg-sniff-nudge {
+    animation: none !important;
+  }
+
+  .dg-delay-1,
+  .dg-delay-2,
+  .dg-delay-3 {
+    animation-delay: 0ms !important;
+  }
 }

@@ -1,0 +1,176 @@
+/* Dog companion motion. Everything is disabled under prefers-reduced-motion. */
+
+.rise {
+  animation: rise 1100ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.breathe {
+  animation: breathe 4.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.tilt {
+  animation: tilt 1000ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  transform-origin: 50% 82%;
+}
+
+.hop {
+  animation: hop 1000ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
+  transform-origin: 50% 100%;
+}
+
+.sniff {
+  animation: sniff 700ms ease-in-out both;
+  transform-origin: 43% 30%;
+}
+
+.noseGlow {
+  animation: noseGlow 900ms ease-out both;
+}
+
+.bubbleIn {
+  animation: bubbleIn 420ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+
+.readyPulse {
+  animation: readyPulse 2.4s ease-in-out infinite;
+}
+
+.revealIn {
+  animation: revealIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.012);
+  }
+}
+
+@keyframes tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-6deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  15% {
+    transform: translateY(0) scaleY(0.97);
+  }
+  40% {
+    transform: translateY(-22px) scaleY(1.02);
+  }
+  62% {
+    transform: translateY(0) scaleY(0.98);
+  }
+  78% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes sniff {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate(-3px, -2px) rotate(-1.5deg);
+  }
+  40% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  60% {
+    transform: translate(-3px, -2px) rotate(-1.5deg);
+  }
+}
+
+@keyframes noseGlow {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes bubbleIn {
+  0% {
+    transform: translateY(8px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes readyPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 16px 30px -16px rgba(9, 56, 52, 0.75),
+      0 0 0 0 rgba(185, 228, 207, 0.9);
+  }
+  50% {
+    box-shadow:
+      0 16px 30px -16px rgba(9, 56, 52, 0.75),
+      0 0 0 10px rgba(185, 228, 207, 0);
+  }
+}
+
+@keyframes revealIn {
+  0% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .breathe,
+  .tilt,
+  .hop,
+  .sniff,
+  .noseGlow,
+  .bubbleIn,
+  .readyPulse,
+  .revealIn {
+    animation: none;
+  }
+}
