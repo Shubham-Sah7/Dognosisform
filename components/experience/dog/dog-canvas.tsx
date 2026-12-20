@@ -26,6 +26,7 @@ import {
   triggerDogSniff,
   type DogSignals,
 } from "./signals"
+import { dogBox, dogEyes, isDesktopWidth, type DogBox } from "./layout"
 
 /* -------------------------------------------------------------------------- */
 /* Shared layout (mirrored by the CSS fallback in dog-stage.tsx)               */
@@ -34,14 +35,7 @@ import {
 const PLANE_W = 1
 const PLANE_H = 1322 / 886 // painting aspect
 
-export const DOG_LAYOUT = {
-  desktop: { heightFrac: 0.84, centerX: 0.25, bottomFrac: -0.16 },
-  mobile: { heightFrac: 0.44, centerX: 0.5, bottomFrac: 0.5 },
-} as const
-
-export function isDesktopWidth(width: number) {
-  return width >= 1024
-}
+export { isDesktopWidth }
 
 /* Feature positions in texture space (u right, v up). */
 const EYE_L = new THREE.Vector4(0.295, 0.855, 0.036, 0.014)
@@ -264,6 +258,10 @@ function ReliefDog({
       nosePt: new THREE.Vector3(),
       eyeL: new THREE.Vector3(),
       eyeR: new THREE.Vector3(),
+      box: { left: 0, top: 0, width: 0, height: 0 } as DogBox,
+      boxAt: -1,
+      boxW: 0,
+      boxH: 0,
     }),
     []
   )
@@ -479,16 +477,27 @@ function ReliefDog({
     uniforms.uLightCol.value.lerp(shared.light, 1 - Math.exp(-dt * 1.5))
 
     // --- Placement ---
-    const layout = desktop ? DOG_LAYOUT.desktop : DOG_LAYOUT.mobile
-    const dogH = layout.heightFrac * viewport.height
+    // The box is in screen pixels; convert to scene units.
+    if (
+      now - tmp.boxAt > 0.4 ||
+      tmp.boxW !== size.width ||
+      tmp.boxH !== size.height
+    ) {
+      tmp.box = dogBox(size.width, size.height)
+      tmp.boxAt = now
+      tmp.boxW = size.width
+      tmp.boxH = size.height
+    }
+    const box = tmp.box
+    const unit = viewport.height / size.height
+    const dogH = box.height * unit
     const scale = dogH / PLANE_H
     if (group.current) {
       group.current.scale.setScalar(scale)
       group.current.position.set(
-        (layout.centerX - 0.5) * viewport.width,
-        -viewport.height / 2 +
-          layout.bottomFrac * viewport.height +
-          dogH / 2 +
+        (box.left + box.width / 2 - size.width / 2) * unit,
+        viewport.height / 2 -
+          (box.top + box.height / 2) * unit +
           (reduced ? 0 : breath * 0.006),
         0
       )
@@ -608,7 +617,11 @@ function Backdrop({
     uniforms.uBlob.value.lerp(p.blob, k)
     uniforms.uGlowStrength.value +=
       (p.glowStrength - uniforms.uGlowStrength.value) * k
-    uniforms.uGlowPos.value.set(desktop ? 0.25 : 0.5, desktop ? 0.5 : 0.78)
+    if (desktop) uniforms.uGlowPos.value.set(0.25, 0.5)
+    else {
+      const eyes = dogEyes(size.width, size.height)
+      uniforms.uGlowPos.value.set(eyes.x / size.width, 1 - eyes.y / size.height)
+    }
     shared.light.lerp(p.light, k)
   })
 

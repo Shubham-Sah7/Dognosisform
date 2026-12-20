@@ -194,7 +194,7 @@ export function HeightField({
                 aria-checked={active}
                 onClick={() => switchUnit(unit.value)}
                 className={cn(
-                  "relative z-10 h-9 min-w-[68px] cursor-pointer rounded-full px-4 text-[14.5px] font-medium transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.75)]",
+                  "relative z-10 h-11 min-w-[76px] cursor-pointer rounded-full px-4 text-[15px] font-medium transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.75)]",
                   active ? "text-white" : "text-[#3f4640] hover:text-deep-green"
                 )}
               >
@@ -352,7 +352,7 @@ export function HeightField({
               aria-pressed={match}
               onClick={(e) => pickReference(ref, e.currentTarget)}
               className={cn(
-                "h-9 cursor-pointer rounded-full border px-4 text-[14px] font-medium transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.75)] active:scale-[0.97] motion-reduce:active:scale-100 sm:px-4.5 sm:text-[14.5px]",
+                "h-11 cursor-pointer rounded-full border px-4 text-[14.5px] font-medium transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.75)] active:scale-[0.97] motion-reduce:active:scale-100 sm:px-4.5 sm:text-[14.5px]",
                 match
                   ? "border-sniff-green bg-sniff-green text-white"
                   : "border-[rgba(20,23,22,0.1)] bg-white text-shadow-ink hover:border-[rgba(10,78,70,0.3)] hover:bg-[#F1F8F5]"

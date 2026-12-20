@@ -104,7 +104,7 @@ export function SingleChoice<T extends string>({
       role="radiogroup"
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+      className="grid grid-cols-2 gap-2.5 sm:gap-3"
     >
       {options.map((option, i) => {
         const selected = value === option
@@ -130,7 +130,7 @@ export function SingleChoice<T extends string>({
             onFocus={onHover}
             style={{ animationDelay: `${45 + i * 42}ms` }}
             className={cn(
-              "group flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-[12px] border px-3.5 py-3 text-left text-[16px] leading-snug font-medium transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] sm:min-h-[62px]",
+              "group flex min-h-[56px] w-full cursor-pointer items-center gap-2 rounded-[12px] border px-3 py-2.5 text-left text-[15.5px] sm:gap-3 sm:px-3.5 sm:py-3 sm:text-[16px] leading-snug font-medium transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] sm:min-h-[62px]",
               styles.rise,
               focusRing,
               selected
@@ -153,19 +153,10 @@ export function SingleChoice<T extends string>({
 /* Respondent cards (illustrated single choice)                               */
 /* -------------------------------------------------------------------------- */
 
-const PORTRAITS: Record<string, { src: string; blob: string }> = {
-  Myself: {
-    src: "/brand/silhouette.png",
-    blob: "M18,62 C10,40 30,18 58,16 C82,14 100,26 104,46 C108,66 92,82 66,84 C42,86 24,80 18,62 Z",
-  },
-  "Myself, with help from family": {
-    src: "/brand/silhouette-family-help.jpg",
-    blob: "M10,58 C8,36 28,20 54,22 C78,24 108,18 112,42 C116,66 94,84 62,82 C34,80 12,78 10,58 Z",
-  },
-  "A family member or friend, on my behalf": {
-    src: "/brand/silhouette-on-behalf.jpg",
-    blob: "M14,50 C16,28 40,14 66,20 C90,26 110,38 106,60 C102,80 76,86 50,84 C26,82 12,70 14,50 Z",
-  },
+const PORTRAITS: Record<string, string> = {
+  Myself: "/brand/respondent-myself.webp",
+  "Myself, with help from family": "/brand/respondent-with-help.webp",
+  "A family member or friend, on my behalf": "/brand/respondent-on-behalf.webp",
 }
 
 export function RespondentChoice<T extends string>(
@@ -246,27 +237,14 @@ export function RespondentChoice<T extends string>(
           >
             <span
               aria-hidden="true"
-              className="relative block h-[64px] w-[76px] shrink-0 overflow-hidden rounded-[8px] bg-[#F4F8F2]/80 sm:h-[108px] sm:w-full"
+              className="relative block h-[64px] w-[66px] shrink-0 sm:h-[120px] sm:w-full"
             >
-              <svg
-                viewBox="0 0 120 100"
-                preserveAspectRatio="xMidYMid meet"
-                className="absolute inset-0 h-full w-full"
-              >
-                <path
-                  d={portrait?.blob}
-                  className={cn(
-                    "transition-colors duration-300",
-                    selected ? "fill-[#CFDDBF]" : "fill-[#DEE6CF]"
-                  )}
-                />
-              </svg>
               {portrait && (
                 <Image
-                  src={portrait.src}
+                  src={portrait}
                   alt=""
                   fill
-                  sizes="(min-width: 640px) 180px, 76px"
+                  sizes="(min-width: 640px) 180px, 66px"
                   className="object-contain object-bottom mix-blend-multiply transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
                 />
               )}
@@ -412,7 +390,7 @@ export function MultiChoice<T extends string, E extends string>({
         {options.map((o, i) => row(o, columns === 2, i))}
       </div>
       <div
-        className="flex items-center gap-3 px-1 text-[11.5px] font-medium tracking-[0.14em] text-[#5E6A65] uppercase"
+        className="flex items-center gap-3 px-1 text-[13px] font-medium tracking-[0.12em] text-[#5E6A65] uppercase"
         aria-hidden="true"
       >
         <span className="h-px flex-1 bg-[rgba(20,23,22,0.1)]" />

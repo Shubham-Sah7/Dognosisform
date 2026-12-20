@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils"
 
 import { MultiChoice, RespondentChoice, SingleChoice } from "./choices"
 import { COPY } from "./copy"
+import { KEEP_IN_PROGRESS, readKept, writeKept } from "@/lib/device-store"
 import { DogStage } from "./dog/dog-stage"
 import { lookAtElement } from "./dog/look"
 import { puffScent } from "./scent-puff"
@@ -95,7 +96,10 @@ const STEPS: Step[] = [
     stage: 2,
     question:
       "In the last 3 months, have you noticed a new lump, or a lump getting bigger (neck, armpit, breast, belly, groin)?",
-    line: () => COPY.intro.lump,
+    line: (a) =>
+      a.respondent === "A family member or friend, on my behalf"
+        ? COPY.intro.lumpOnBehalf
+        : COPY.intro.lump,
   },
   {
     id: "tobacco",
@@ -191,7 +195,7 @@ const STEP_KEY = "dognosis.experience.step"
 
 function readSavedStep(): number | null {
   try {
-    const raw = window.sessionStorage.getItem(STEP_KEY)
+    const raw = readKept(STEP_KEY)
     if (raw === null) return null
     const n = Number(raw)
     return Number.isInteger(n) && n >= 0 && n <= DONE_INDEX ? n : null
@@ -201,11 +205,7 @@ function readSavedStep(): number | null {
 }
 
 function saveStep(n: number) {
-  try {
-    window.sessionStorage.setItem(STEP_KEY, String(n))
-  } catch {
-    // Storage may be unavailable; the journey still works in memory.
-  }
+  writeKept(STEP_KEY, String(n), KEEP_IN_PROGRESS)
 }
 
 const subscribeNoop = () => () => {}
@@ -217,7 +217,7 @@ const subscribeNoop = () => () => {}
 function DogLine({ text }: { text: string }) {
   const words = text.split(" ")
   return (
-    <p className="font-display text-[19px] leading-[1.32] tracking-[-0.015em] text-deep-green sm:text-[22px] xl:text-[24px]">
+    <p className="font-display text-[17px] leading-[1.3] tracking-[-0.015em] text-deep-green sm:text-[20px] lg:text-[22px] xl:text-[24px]">
       {words.map((w, i) => (
         <React.Fragment key={i}>
           <span
@@ -236,7 +236,7 @@ function StageProgress({ stepIndex }: { stepIndex: number }) {
   const current = stepIndex >= DONE_INDEX ? 4 : STEPS[stepIndex].stage
   return (
     <nav aria-label="Progress" className="w-full">
-      <ol className="flex items-start gap-2.5 sm:gap-3.5">
+      <ol className="flex items-start sm:gap-3.5">
         {STAGES.map((stage, i) => {
           const n = i + 1
           const state =
@@ -244,23 +244,27 @@ function StageProgress({ stepIndex }: { stepIndex: number }) {
           return (
             <li
               key={stage.n}
-              className="min-w-0 flex-1"
+              className={cn(
+                "min-w-0 flex-1",
+                state !== "current" && "max-sm:w-0 max-sm:flex-none"
+              )}
               aria-current={state === "current" ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "mt-1 flex items-center gap-1.5 truncate text-[12.5px] leading-none tracking-[0.01em] sm:text-[13px]",
+                  "mt-1 flex items-center gap-1.5 text-[14px] leading-none tracking-[0.01em] sm:truncate sm:text-[13px]",
                   state === "upcoming" ? "text-[#6f746d]" : "text-deep-green",
                   state !== "current" && "max-sm:sr-only"
                 )}
               >
                 <span
                   className={cn(
-                    "text-[11.5px] font-semibold tracking-[0.04em] tabular-nums",
+                    "text-[13px] font-semibold tracking-[0.04em] tabular-nums sm:text-[12px]",
                     state === "current" ? "text-pawrange" : "text-[#6f746d]"
                   )}
                 >
                   {stage.n}
+                  <span className="sm:hidden"> / 03</span>
                 </span>
                 <span className={cn(state === "current" && "font-medium")}>
                   {stage.label}
@@ -662,7 +666,7 @@ export function Experience() {
 
   return (
     <DogSignalsContext.Provider value={signals}>
-      <div className="relative min-h-svh bg-[#F8F2E7] text-shadow-ink">
+      <div className="relative min-h-svh bg-[#F8F2E7] text-shadow-ink [--dog-s:clamp(92px,15svh,128px)] [@media(orientation:landscape)_and_(max-height:520px)]:[--dog-s:72px]">
         <DogStage
           stage={stage}
           onPet={handleDogPet}
@@ -671,35 +675,43 @@ export function Experience() {
         />
 
         {/* Header */}
-        <header className="relative z-20 flex items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:fixed lg:inset-x-0 lg:top-0 lg:px-10 lg:pt-7">
+        <header className="relative z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 sm:pt-5 lg:fixed lg:inset-x-0 lg:top-0 lg:px-10 lg:pt-7">
           <Image
             src="/brand/dognosis-logo.svg"
             alt="Dognosis"
             width={132}
             height={28}
             priority
-            className="h-6 w-auto sm:h-7"
+            className="h-[22px] w-auto shrink-0 sm:h-7"
             style={{ width: "auto" }}
           />
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#093834]/12 bg-[#FBFDFC]/88 px-3.5 py-1.5 text-[12.5px] font-medium text-deep-green shadow-[0_6px_18px_-10px_rgba(9,56,52,0.25)] backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#093834]/12 bg-[#FBFDFC]/88 px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-deep-green shadow-[0_6px_18px_-10px_rgba(9,56,52,0.25)] backdrop-blur-sm sm:px-3.5">
             <span
               className="size-1.5 rounded-full bg-pawrange"
               aria-hidden="true"
             />
-            Annual membership
+            <span className="max-[359px]:hidden">Annual membership</span>
+            <span className="min-[360px]:hidden">Member</span>
           </span>
         </header>
 
-        {/* Room for the dog on small screens; on desktop the bubble floats beside the dog's head. */}
-        <div className="relative h-[42svh] lg:contents">
+        {/* Phones: the dog's head sits small on the left with its words beside it,
+            so the question and answers fit on the first screen. Desktop: the
+            bubble floats beside the dog's head. */}
+        <div className="relative flex items-center gap-1 px-4 pt-3 pb-4 sm:px-8 lg:contents">
+          <div
+            id="dog-slot"
+            aria-hidden="true"
+            className="h-[var(--dog-s)] w-[calc(var(--dog-s)*1.27)] shrink-0 lg:hidden"
+          />
           <figure
             className={cn(
-              "absolute inset-x-4 bottom-5 z-20 sm:inset-x-auto sm:left-1/2 sm:w-[min(520px,calc(100%-48px))] sm:-translate-x-1/2",
+              "relative z-20 min-w-0 flex-1 sm:max-w-[460px]",
               "lg:fixed lg:top-[104px] lg:right-[calc(min(44vw,600px)+60px)] lg:bottom-auto lg:left-[19vw] lg:w-auto lg:max-w-[470px] lg:translate-x-0 xl:right-[calc(min(44vw,600px)+80px)]"
             )}
           >
-            <div className="relative rounded-[20px] border border-white/80 bg-[#FBFDFC]/96 px-5 py-4 shadow-[0_20px_50px_-24px_rgba(9,56,52,0.42)] ring-1 ring-[rgba(10,78,70,0.08)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 sm:py-5">
-              <figcaption className="mb-1.5 flex items-center gap-2 text-[12px] font-medium tracking-[0.06em] text-sniff-green">
+            <div className="relative rounded-[18px] border border-white/80 bg-[#FBFDFC]/96 px-4 py-3 shadow-[0_20px_50px_-24px_rgba(9,56,52,0.42)] ring-1 ring-[rgba(10,78,70,0.08)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-5 sm:py-4 lg:rounded-[20px] lg:px-6 lg:py-5">
+              <figcaption className="mb-1.5 flex items-center gap-2 text-[13px] font-medium tracking-[0.04em] text-sniff-green max-lg:sr-only">
                 <span
                   className="relative flex size-2 items-center justify-center"
                   aria-hidden="true"
@@ -724,11 +736,11 @@ export function Experience() {
               {/* Tail: up towards the dog on phones, down towards its head on desktop */}
               <svg
                 aria-hidden="true"
-                viewBox="0 0 28 16"
-                className="absolute -top-[13px] left-1/2 h-4 w-7 -translate-x-1/2 lg:hidden"
+                viewBox="0 0 16 28"
+                className="absolute top-1/2 -left-[13px] h-7 w-4 -translate-y-1/2 lg:hidden"
               >
                 <path
-                  d="M0 16 C8 15 12 9 14 0 C16 9 20 15 28 16 Z"
+                  d="M16 0 C15 8 9 12 0 14 C9 16 15 20 16 28 Z"
                   fill="#FBFDFC"
                 />
               </svg>
@@ -749,7 +761,7 @@ export function Experience() {
         {/* Conversation */}
         <main
           className={cn(
-            "relative z-10 flex min-h-[calc(100svh-42svh-56px)] flex-col lg:min-h-0",
+            "relative z-10 flex min-h-[calc(100svh-var(--dog-s)-84px)] flex-col lg:min-h-0",
             "rounded-t-[22px] border-t border-white/80 bg-[#FAF8F2]/96 shadow-[0_-18px_50px_-28px_rgba(9,56,52,0.32)] ring-1 ring-[rgba(10,78,70,0.08)] backdrop-blur-xl",
             "lg:fixed lg:top-[88px] lg:right-6 lg:bottom-6 lg:w-[min(44vw,600px)] lg:rounded-[22px] lg:border lg:border-white/80 lg:bg-[#FAF8F2]/94 lg:shadow-[0_30px_80px_-36px_rgba(9,56,52,0.4)] xl:right-10"
           )}
@@ -774,7 +786,7 @@ export function Experience() {
                   styles.interlude
                 )}
               >
-                <p className="text-[12px] font-medium tracking-[0.16em] text-[#093834]/65 uppercase">
+                <p className="text-[13px] font-medium tracking-[0.14em] text-[#093834]/65 uppercase">
                   Stage {STAGES[interlude - 1].n} of 03
                 </p>
                 <p className="mt-3 font-display text-[44px] leading-[1.02] tracking-[-0.03em] text-deep-green sm:text-[54px]">
@@ -798,7 +810,7 @@ export function Experience() {
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-2.5">
-                        <p className="text-[12px] font-medium tracking-[0.14em] text-[#093834]/60 uppercase">
+                        <p className="text-[13px] font-medium tracking-[0.12em] text-[#093834]/60 uppercase">
                           Question {String(stepIndex + 1).padStart(2, "0")} /{" "}
                           {String(STEPS.length).padStart(2, "0")}
                         </p>
@@ -864,7 +876,7 @@ export function Experience() {
                           </svg>
                         </div>
                         <div className="space-y-2.5">
-                          <p className="text-[12px] font-medium tracking-[0.14em] text-sniff-green/80 uppercase">
+                          <p className="text-[13px] font-medium tracking-[0.12em] text-sniff-green/80 uppercase">
                             {COPY.screens.doneLabel}
                           </p>
                           <h1
@@ -881,7 +893,7 @@ export function Experience() {
                       </>
                     ) : (
                       <div className="space-y-2.5">
-                        <p className="text-[12px] font-medium tracking-[0.14em] text-[#093834]/60 uppercase">
+                        <p className="text-[13px] font-medium tracking-[0.12em] text-[#093834]/60 uppercase">
                           Review &amp; submit
                         </p>
                         <h1
@@ -939,7 +951,7 @@ export function Experience() {
                           className="flex items-start justify-between gap-4 px-4 py-3 text-[14.5px]"
                         >
                           <div className="min-w-0 space-y-0.5">
-                            <dt className="text-[12px] font-medium text-[#646c68]">
+                            <dt className="text-[13px] font-medium text-[#5b605a]">
                               {item.label}
                             </dt>
                             <dd className="leading-snug font-medium text-deep-green">
@@ -949,7 +961,7 @@ export function Experience() {
                           <button
                             type="button"
                             onClick={() => goTo(idx)}
-                            className="shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-sniff-green transition-colors hover:bg-[#F1F8F5] focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)] focus-visible:outline-none"
+                            className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-3 text-[14px] font-semibold text-sniff-green transition-colors hover:bg-[#F1F8F5] focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)] focus-visible:outline-none"
                           >
                             Edit
                           </button>
@@ -996,19 +1008,21 @@ export function Experience() {
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => goTo(0)}
-                    className="group inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-[10px] rounded-full border border-[rgba(10,78,70,0.35)] bg-transparent px-6 py-[13px] text-[15px] leading-none font-semibold text-sniff-green transition-[transform,border-color,background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sniff-green hover:bg-[#F1F8F5]/60 focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)] focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100"
-                  >
-                    <DognosisArrow
-                      direction="left"
-                      className="transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-[3px] motion-reduce:group-hover:translate-x-0"
-                    />
-                    Review answers
-                  </button>
+                  {!answers.isCompleted && (
+                    <button
+                      type="button"
+                      onClick={() => goTo(DONE_INDEX - 1)}
+                      className="group inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-[10px] rounded-full border border-[rgba(10,78,70,0.35)] bg-transparent px-6 py-[13px] text-[15px] leading-none font-semibold text-sniff-green transition-[transform,border-color,background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sniff-green hover:bg-[#F1F8F5]/60 focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)] focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100"
+                    >
+                      <DognosisArrow
+                        direction="left"
+                        className="transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-[3px] motion-reduce:group-hover:translate-x-0"
+                      />
+                      Back
+                    </button>
+                  )}
                   {answers.isCompleted ? (
-                    <span className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-sniff-green px-6 py-[13px] text-[15px] leading-none font-semibold text-white">
+                    <span className="ml-auto inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-sniff-green px-6 py-[13px] text-[15px] leading-none font-semibold text-white">
                       <DognosisCheck className="size-3.5" />
                       Submitted
                     </span>

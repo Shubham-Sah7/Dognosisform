@@ -4,6 +4,12 @@ import * as React from "react"
 
 import type { HeightAnswerState } from "@/components/questionnaire/height-question"
 import type { RespondentOption } from "@/components/questionnaire/respondent-question"
+import {
+  KEEP_AFTER_SUBMIT,
+  KEEP_IN_PROGRESS,
+  readKept,
+  writeKept,
+} from "@/lib/device-store"
 
 /* -------------------------------------------------------------------------- */
 /* Answer options (copy is fixed by the questionnaire spec: do not edit)      */
@@ -137,9 +143,9 @@ const INITIAL_ANSWERS: QuestionnaireAnswers = {
 }
 
 /*
- * Answers are kept in sessionStorage: they survive page-to-page navigation and
- * refreshes, but are cleared when the tab is closed. That suits health data on
- * shared or family devices better than long-lived localStorage.
+ * Answers are kept on this device for 7 days while in progress, so closing the
+ * tab and coming back later does not lose them; 1 day once submitted. Short
+ * enough not to linger on shared family devices (see lib/device-store.ts).
  */
 const STORAGE_KEY = "dognosis.questionnaire.v1"
 
@@ -255,7 +261,7 @@ function ensureLoaded() {
   if (hasLoaded || typeof window === "undefined") return
   hasLoaded = true
   try {
-    answers = parseAnswers(window.sessionStorage.getItem(STORAGE_KEY))
+    answers = parseAnswers(readKept(STORAGE_KEY))
   } catch {
     // Storage can be unavailable (privacy modes); fall back to in-memory only.
   }
@@ -280,11 +286,11 @@ function getServerSnapshot(): QuestionnaireAnswers {
 export function updateAnswers(patch: Partial<QuestionnaireAnswers>) {
   ensureLoaded()
   answers = { ...answers, ...patch }
-  try {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(answers))
-  } catch {
-    // Quota or privacy-mode failures should never block the questionnaire.
-  }
+  writeKept(
+    STORAGE_KEY,
+    JSON.stringify(answers),
+    answers.isCompleted ? KEEP_AFTER_SUBMIT : KEEP_IN_PROGRESS
+  )
   listeners.forEach((listener) => listener())
 }
 

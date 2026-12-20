@@ -137,6 +137,13 @@
   html {
     @apply font-sans;
   }
+  /* Phones: the questionnaire's Continue bar sticks to the bottom; keep focused
+     or scrolled-to answers clear of it. */
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-bottom: 104px;
+    }
+  }
 }
 
 /* Signature Dognosis focus treatment (from dognosis.tech contact form) */

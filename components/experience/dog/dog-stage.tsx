@@ -17,6 +17,7 @@ import {
   updateDogSignals,
   useDogSignals,
 } from "./signals"
+import { dogBox, dogEyes, isDesktopWidth, type DogBox } from "./layout"
 
 const DogCanvas = dynamic(() => import("./dog-canvas"), {
   ssr: false,
@@ -105,6 +106,26 @@ export function DogStage({
       window.removeEventListener("resize", update)
     }
   }, [])
+  // Where the dog is drawn (pixels), kept in step with the page layout.
+  const [box, setBox] = React.useState<DogBox | null>(null)
+  React.useEffect(() => {
+    const measure = () => {
+      const w = window.innerWidth
+      setBox(isDesktopWidth(w) ? null : dogBox(w, window.innerHeight))
+    }
+    measure()
+    const slot = document.getElementById("dog-slot")
+    const ro = slot ? new ResizeObserver(measure) : null
+    if (slot) ro?.observe(slot)
+    window.addEventListener("resize", measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [])
+  const phoneStyle: React.CSSProperties | undefined = box
+    ? { left: box.left, top: box.top, height: box.height, width: box.width }
+    : undefined
   const [petRipple, setPetRipple] = React.useState(0)
   const [fallbackSquint, setFallbackSquint] = React.useState(false)
   const [hoverTarget, setHoverTarget] = React.useState<"dog" | "eyes" | "nose">(
@@ -129,13 +150,11 @@ export function DogStage({
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return
       const w = window.innerWidth
       const h = window.innerHeight
-      const desktop = w >= 1024
-      const headX = desktop ? w * 0.25 : w * 0.5
-      const headY = desktop ? h * 0.44 : h * 0.13
+      const eyes = dogEyes(w, h)
       setDogPointer(
         signals,
-        (e.clientX - headX) / (w * 0.5),
-        (e.clientY - headY) / (h * 0.6)
+        (e.clientX - eyes.x) / (w * 0.5),
+        (e.clientY - eyes.y) / (h * 0.6)
       )
     }
     window.addEventListener("pointermove", onMove, { passive: true })
@@ -229,9 +248,10 @@ export function DogStage({
             />
           ))}
           <div
+            style={phoneStyle}
             className={cn(
-              "absolute aspect-[886/1322] -translate-x-1/2 select-none",
-              "top-[6svh] left-1/2 h-[44svh]",
+              "absolute aspect-[886/1322] select-none",
+              !box && "-translate-x-1/2",
               "lg:top-auto lg:bottom-[-16svh] lg:left-[25vw] lg:h-[84svh]",
               mode === "fallback" && styles.fallbackBreathe,
               petRipple > 0 && styles.fallbackPetted
@@ -294,17 +314,30 @@ export function DogStage({
       <button
         type="button"
         onClick={handleDogClick}
-        onPointerEnter={() => setDogHover(signals, true)}
+        onPointerEnter={() => {
+          setDogHover(signals, true)
+        }}
         onPointerMove={handleDogPointerMove}
         onPointerLeave={() => {
           setDogHover(signals, false)
           setHoverTarget("dog")
         }}
         aria-label="Say hello to your Dognosis companion"
+        tabIndex={-1}
+        style={
+          box
+            ? {
+                left: box.left + box.width * 0.12,
+                top: box.top,
+                width: box.width * 0.62,
+                height: box.height * 0.4,
+              }
+            : undefined
+        }
         className={cn(
-          "group fixed z-[15] cursor-pointer rounded-[44px] outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)]",
-          "top-[6svh] left-1/2 h-[31svh] w-[min(64vw,240px)] -translate-x-1/2",
-          "lg:top-auto lg:bottom-0 lg:left-[25vw] lg:h-[68svh] lg:w-[min(32vw,410px)]"
+          "group cursor-pointer rounded-[44px] outline-none focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.8)]",
+          box ? "absolute z-[25]" : "fixed z-[15]",
+          "lg:top-auto lg:bottom-0 lg:left-[25vw] lg:h-[68svh] lg:w-[min(32vw,410px)] lg:-translate-x-1/2"
         )}
       >
         {petRipple > 0 && (

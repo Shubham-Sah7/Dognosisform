@@ -20,6 +20,9 @@ export const COPY = {
     heightOnBehalf:
       "Thank you for helping. Next, their height. It’s okay if you’re not sure.",
     lump: "Thanks! Let’s talk a little about your health history.",
+    /** Same moment when someone is answering for another person. */
+    lumpOnBehalf:
+      "Thanks! Now a little about their health history. Answer each one for them.",
     tobacco: "Take your time. Tick everything that applies.",
     alcohol: "Thank you. One more in this part.",
     conditions: "Almost there. Just a couple more things.",

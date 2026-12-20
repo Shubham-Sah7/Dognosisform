@@ -1,4 +1,5 @@
 import { setDogPointer, type DogSignals } from "./signals"
+import { dogEyes } from "./layout"
 
 /**
  * Turns the dog's gaze towards an element on screen (the answer being hovered
@@ -9,13 +10,11 @@ export function lookAtElement(signals: DogSignals, el: Element) {
   const rect = el.getBoundingClientRect()
   const w = window.innerWidth
   const h = window.innerHeight
-  const desktop = w >= 1024
-  // Approximate screen position of the dog's eyes (matches the scene layout).
-  const headX = desktop ? w * 0.25 : w * 0.5
-  const headY = desktop ? h * 0.44 : h * 0.13
+  // On phones the dog stays put while the page scrolls, so compare on screen.
+  const eyes = dogEyes(w, h)
   setDogPointer(
     signals,
-    (rect.left + rect.width / 2 - headX) / (w * 0.5),
-    (rect.top + rect.height / 2 - headY) / (h * 0.6)
+    (rect.left + rect.width / 2 - eyes.x) / (w * 0.5),
+    (rect.top + rect.height / 2 - eyes.y) / (h * 0.6)
   )
 }
