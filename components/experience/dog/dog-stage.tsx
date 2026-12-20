@@ -17,7 +17,6 @@ import {
   updateDogSignals,
   useDogSignals,
 } from "./signals"
-import { playDogSound, warmDogSounds } from "./sound"
 
 const DogCanvas = dynamic(() => import("./dog-canvas"), {
   ssr: false,
@@ -112,7 +111,6 @@ export function DogStage({
     "dog"
   )
   const fallbackSquintTimer = React.useRef<number | null>(null)
-  const petSoundIdx = React.useRef(0)
   const mode: Mode = !webgl || failed ? "fallback" : ready ? "3d" : "pending"
 
   React.useEffect(() => {
@@ -177,7 +175,6 @@ export function DogStage({
     if (eyeSide !== null || isFallbackEyeZone) {
       triggerEyeSquint(signals, eyeSide ?? "both")
       triggerFallbackSquint()
-      void playDogSound("soft")
       onEyeSquint?.()
       return
     }
@@ -191,16 +188,12 @@ export function DogStage({
     if (isNoseHit) {
       boopNose(signals)
       setPetRipple((n) => n + 1)
-      void playDogSound("sniff")
       onNoseBoop?.()
       return
     }
 
     petDog(signals)
     setPetRipple((n) => n + 1)
-    const soundKind = petSoundIdx.current % 2 === 0 ? "happy" : "play"
-    petSoundIdx.current += 1
-    void playDogSound(soundKind)
     onPet?.()
   }
 
@@ -301,10 +294,7 @@ export function DogStage({
       <button
         type="button"
         onClick={handleDogClick}
-        onPointerEnter={() => {
-          setDogHover(signals, true)
-          warmDogSounds()
-        }}
+        onPointerEnter={() => setDogHover(signals, true)}
         onPointerMove={handleDogPointerMove}
         onPointerLeave={() => {
           setDogHover(signals, false)
