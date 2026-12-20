@@ -338,6 +338,31 @@ export function Experience() {
   // If someone stays on a question for a while without answering, the dog
   // offers one quiet line of reassurance. Once per question, never repeated.
   const advanceTimer = React.useRef<number | null>(null)
+  // How the person last interacted: taps move on by themselves, keys never do.
+  const lastInput = React.useRef<"pointer" | "keyboard">("pointer")
+  React.useEffect(() => {
+    const onPointer = () => {
+      lastInput.current = "pointer"
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key === "Tab" ||
+        e.key === "Enter" ||
+        e.key === " " ||
+        e.key.startsWith("Arrow")
+      )
+        lastInput.current = "keyboard"
+    }
+    window.addEventListener("pointerdown", onPointer, {
+      capture: true,
+      passive: true,
+    })
+    window.addEventListener("keydown", onKey, { capture: true })
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, { capture: true })
+      window.removeEventListener("keydown", onKey, { capture: true })
+    }
+  }, [])
   const answeredNow = step ? isAnswered(step.id, answers) : true
   const pausedFor = React.useRef<string | null>(null)
   React.useEffect(() => {
@@ -387,6 +412,8 @@ export function Experience() {
   }
 
   function acknowledge(el: HTMLElement, text?: string) {
+    if (lastInput.current === "pointer" && !signals.pointer.fine)
+      navigator.vibrate?.(8)
     setDogMood(signals, "acknowledge")
     puffScent(el)
     emitScent(signals, el)
@@ -419,6 +446,13 @@ export function Experience() {
 
   // Tapping a single answer moves on by itself after a short beat, so the dog's
   // acknowledgement is seen. Keyboard users stay in control and press Enter.
+  function cancelAdvance() {
+    if (advanceTimer.current) {
+      window.clearTimeout(advanceTimer.current)
+      advanceTimer.current = null
+    }
+  }
+
   function advanceSoon(via: "pointer" | "keyboard") {
     if (via !== "pointer") return
     const from = stepIndex
@@ -529,13 +563,25 @@ export function Experience() {
         )
       case "height":
         return (
-          <div onPointerEnter={listen}>
+          <div
+            onPointerEnter={listen}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+                e.preventDefault()
+                handleContinue()
+              }
+            }}
+          >
             <HeightField
               state={answers.height}
               labelledBy={headingId}
               forceGuidance={heightTried}
-              onInteract={(el, text) => acknowledge(el, text)}
+              onInteract={(el, text) => {
+                acknowledge(el, text)
+                advanceSoon(lastInput.current)
+              }}
               onChange={(next) => {
+                cancelAdvance()
                 const was = isAnswered("height", answers)
                 updateAnswers({ height: next })
                 const now = isAnswered("height", { ...answers, height: next })
@@ -593,6 +639,7 @@ export function Experience() {
             describedBy={hintId}
             onHover={listen}
             onChange={(next, el, added) => {
+              cancelAdvance()
               const wasEmpty = answers.tobacco.length === 0
               updateAnswers({ tobacco: next })
               if (!added) return
@@ -601,6 +648,7 @@ export function Experience() {
               )
               if (isExclusive) {
                 acknowledge(el, exclusiveAck(next[0]))
+                advanceSoon(lastInput.current)
               } else if (wasEmpty) {
                 acknowledge(el, nextAck())
               } else {
@@ -619,6 +667,7 @@ export function Experience() {
             columns={2}
             onHover={listen}
             onChange={(next, el, added) => {
+              cancelAdvance()
               const wasEmpty = answers.medicalConditions.length === 0
               updateAnswers({ medicalConditions: next })
               if (!added) return
@@ -627,6 +676,7 @@ export function Experience() {
               )
               if (isExclusive) {
                 acknowledge(el, exclusiveAck(next[0]))
+                advanceSoon(lastInput.current)
               } else if (wasEmpty) {
                 acknowledge(el, nextAck())
               } else {
@@ -998,7 +1048,10 @@ export function Experience() {
                     className={cn(
                       "group inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-[10px] rounded-full px-6 py-[13px] text-[15px] leading-none font-semibold text-white transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-4 focus-visible:ring-[rgba(185,228,207,0.85)] focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
                       canContinue
-                        ? "bg-pawrange hover:bg-[#e86f00]"
+                        ? cn(
+                            "bg-pawrange hover:bg-[#e86f00]",
+                            styles.readyPulse
+                          )
                         : "bg-pawrange/50 hover:bg-pawrange/70"
                     )}
                   >

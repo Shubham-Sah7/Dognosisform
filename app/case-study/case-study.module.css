@@ -1,0 +1,129 @@
+.sweep {
+  position: relative;
+  display: inline-block;
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--pawrange);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
+}
+
+.sweep[data-shown="true"]::after {
+  transform: scaleX(1);
+}
+
+.pictureFrame {
+  clip-path: inset(0 0 0 0 round 22px);
+}
+
+.pictureFrame[data-picture="hidden"] {
+  clip-path: inset(10% 0 0 0 round 22px);
+}
+
+.pictureFrame[data-picture="shown"] {
+  clip-path: inset(0 0 0 0 round 22px);
+  transition: clip-path 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pictureInner {
+  width: 100%;
+  height: 100%;
+}
+
+.pictureFrame[data-picture="hidden"] > .pictureInner {
+  transform: scale(1.08);
+}
+
+.pictureFrame[data-picture="shown"] > .pictureInner {
+  transform: scale(1);
+  transition: transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ringSoft {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes dogFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+@keyframes scentMote {
+  0% {
+    transform: translate(0px, 6px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-54px, -28px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.ring {
+  animation: ringSoft 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ringDelay1 {
+  animation-delay: 1.2s;
+}
+
+.ringDelay2 {
+  animation-delay: 2.4s;
+}
+
+.noseFloat {
+  animation: dogFloat 6.4s ease-in-out infinite;
+}
+
+.mote {
+  animation: scentMote var(--dur, 4.2s) cubic-bezier(0.22, 1, 0.36, 1)
+    var(--delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep::after {
+    transform: scaleX(1);
+    transition: none;
+  }
+  .pictureFrame[data-picture="hidden"] {
+    clip-path: inset(0 0 0 0 round 22px);
+  }
+  .pictureFrame[data-picture="hidden"] > .pictureInner {
+    transform: none;
+  }
+  .ring,
+  .noseFloat,
+  .mote {
+    animation: none;
+  }
+}
